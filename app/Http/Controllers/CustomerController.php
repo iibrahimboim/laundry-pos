@@ -35,21 +35,37 @@ class CustomerController extends Controller
             'name'    => 'required|string|max:255',
             'phone'   => 'nullable|string|max:20',
             'address' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama pelanggan wajib diisi.',
+            'name.max' => 'Nama pelanggan maksimal 255 karakter.',
+            'phone.max' => 'Nomor telepon maksimal 20 karakter.',
+            'address.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
-        Customer::create($validated);
+        $customer = Customer::create($validated);
 
-        return redirect()->route('customers.index')
-                         ->with('success', 'Customer added successfully.');
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Pelanggan berhasil ditambahkan.', 'data' => $customer], 201);
+        }
+
+        return redirect()->route('customers.index')->with('success', 'Pelanggan berhasil ditambahkan.');
     }
 
     public function show(Customer $customer)
     {
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'data' => $customer]);
+        }
+
         return view('customers.show', compact('customer'));
     }
 
     public function edit(Customer $customer)
     {
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'data' => $customer]);
+        }
+
         return view('customers.edit', compact('customer'));
     }
 
@@ -59,19 +75,30 @@ class CustomerController extends Controller
             'name'    => 'required|string|max:255',
             'phone'   => 'nullable|string|max:20',
             'address' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama pelanggan wajib diisi.',
+            'name.max' => 'Nama pelanggan maksimal 255 karakter.',
+            'phone.max' => 'Nomor telepon maksimal 20 karakter.',
+            'address.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
         $customer->update($validated);
 
-        return redirect()->route('customers.index')
-                         ->with('success', 'Customer updated successfully.');
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Data pelanggan berhasil diperbarui.', 'data' => $customer->fresh()]);
+        }
+
+        return redirect()->route('customers.index')->with('success', 'Data pelanggan berhasil diperbarui.');
     }
 
-    public function destroy(Customer $customer)
+    public function destroy(Request $request, Customer $customer)
     {
         $customer->delete();
 
-        return redirect()->route('customers.index')
-                         ->with('success', 'Customer deleted successfully.');
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => 'Data pelanggan berhasil dihapus.']);
+        }
+
+        return redirect()->route('customers.index')->with('success', 'Data pelanggan berhasil dihapus.');
     }
 }

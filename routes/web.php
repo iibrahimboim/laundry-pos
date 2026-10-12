@@ -1,19 +1,44 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ClothingTypeController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\PaymentController;
 
-Route::get('/', function () {
-    return redirect()->route('transactions.index');
+// Guest routes
+Route::middleware('guest')->group(function () {
+    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AuthController::class, 'login']);
 });
 
-Route::resource('customers', CustomerController::class);
-Route::resource('clothing-types', ClothingTypeController::class);
-Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store', 'show']);
+// Authenticated routes
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('transactions/{transaction}/payment', [PaymentController::class, 'create'])->name('payments.create');
-Route::post('transactions/{transaction}/payment', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/', function () {
+        return redirect()->route('dashboard');
+    });
 
+    Route::get('dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
+
+    Route::resource('customers', CustomerController::class);
+    Route::resource('clothing-types', ClothingTypeController::class);
+    Route::get('transactions/data', [TransactionController::class, 'data'])->name('transactions.data');
+    Route::patch('transactions/{transaction}/status', [TransactionController::class, 'updateStatus'])->name('transactions.updateStatus');
+    Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store', 'show']);
+
+    Route::get('transactions/{transaction}/payment', [PaymentController::class, 'create'])->name('payments.create');
+    Route::post('transactions/{transaction}/payment', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('transactions/{transaction}/receipt', [TransactionController::class, 'receipt'])->name('transactions.receipt');
+
+    // Admin only
+    Route::middleware('admin')->group(function () {
+        Route::get('register', [RegisterController::class, 'create'])->name('register');
+        Route::post('register', [RegisterController::class, 'store']);
+    });
+});

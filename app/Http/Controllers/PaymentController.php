@@ -13,7 +13,7 @@ class PaymentController extends Controller
     {
         if ($transaction->payment()->exists()) {
             return redirect()->route('transactions.show', $transaction)
-                ->with('info', 'This transaction has already been paid.');
+                ->with('info', 'Transaksi ini sudah dibayar.');
         }
 
         $transaction->load('customer', 'details.clothingType');
@@ -24,18 +24,18 @@ class PaymentController extends Controller
     {
         if ($transaction->payment()->exists()) {
             return redirect()->route('transactions.show', $transaction)
-                ->with('error', 'This transaction has already been paid.');
+                ->with('error', 'Transaksi ini sudah dibayar.');
         }
 
         $validated = $request->validate([
             'amount_paid' => ['required', 'numeric', 'min:' . $transaction->grand_total],
             'payment_method' => ['required', 'in:Cash,QRIS'],
         ], [
-            'amount_paid.required' => 'Amount paid is required.',
-            'amount_paid.numeric' => 'Amount paid must be a valid number.',
-            'amount_paid.min' => 'Amount paid must be at least Rp ' . number_format($transaction->grand_total, 0, ',', '.'),
-            'payment_method.required' => 'Payment method is required.',
-            'payment_method.in' => 'Payment method must be Cash or QRIS.',
+            'amount_paid.required' => 'Jumlah dibayar wajib diisi.',
+            'amount_paid.numeric' => 'Jumlah dibayar harus berupa angka yang valid.',
+            'amount_paid.min' => 'Jumlah dibayar minimal Rp ' . number_format($transaction->grand_total, 0, ',', '.') . ' (tidak boleh kurang dari total).',
+            'payment_method.required' => 'Metode pembayaran wajib dipilih.',
+            'payment_method.in' => 'Metode pembayaran harus Tunai atau QRIS.',
         ]);
 
         $amountPaid = (float) $validated['amount_paid'];
@@ -53,6 +53,6 @@ class PaymentController extends Controller
         });
 
         return redirect()->route('transactions.show', $transaction)
-            ->with('success', 'Payment processed successfully! Change: Rp ' . number_format($change, 0, ',', '.'));
+            ->with('success', 'Pembayaran berhasil diproses! Kembalian: Rp ' . number_format($change, 0, ',', '.'));
     }
 }
