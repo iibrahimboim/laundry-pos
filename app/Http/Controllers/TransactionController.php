@@ -5,12 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\ClothingType;
 use App\Models\Customer;
 use App\Models\Transaction;
+use App\Services\ActivityLogger;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Yajra\DataTables\Facades\DataTables;
 
 class TransactionController extends Controller
 {
+    public function __construct(private ActivityLogger $activityLogger)
+    {
+    }
+
     public function index(Request $request)
     {
         if ($request->ajax()) {
@@ -25,12 +33,10 @@ class TransactionController extends Controller
         $query = Transaction::with(['customer', 'payment'])
             ->select('transactions.*');
 
-        // Filter status
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
 
-        // Filter payment_status
         if ($request->filled('payment_status')) {
             if ($request->input('payment_status') === 'paid') {
                 $query->whereHas('payment');
@@ -99,10 +105,7 @@ class TransactionController extends Controller
                 $showUrl = route('transactions.show', $trx);
                 $buttons = '<div class="actions" style="display:flex; gap:6px; justify-content:center;">';
                 $buttons .= '<a href="' . $showUrl . '" class="btn btn-success btn-sm" style="padding:4px 10px; font-size:12px;">Lihat</a>';
-                if ($trx->payment) {
-                    $receiptUrl = route('transactions.receipt', $trx);
-                    $buttons .= '<a href="' . $receiptUrl . '" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:12px;">Struk</a>';
-                } else {
+                if (!$trx->payment) {
                     $payUrl = route('payments.create', $trx);
                     $buttons .= '<a href="' . $payUrl . '" class="btn btn-warning btn-sm" style="padding:4px 10px; font-size:12px;">Bayar</a>';
                 }
@@ -127,10 +130,8 @@ class TransactionController extends Controller
         ));
     }
 
-    
     public function store(Request $request)
     {
-                // Add another clothing item
         if ($request->input('action') === 'add_item') {
             $itemCount = max((int) $request->input('item_count', 1), 1);
 
@@ -142,9 +143,17 @@ class TransactionController extends Controller
         }
 
         $validated = $request->validate([
-            'customer_id'                 => 'required|exists:customers,id',
-            'weight'                      => 'required|numeric|min:3',
-            'estimated_ready_at'          => [
+            'customer_id' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    $exists = Customer::where('id', $value)->exists();
+                    if (! $exists) {
+                        $fail('Pelanggan yang dipilih tidak valid.');
+                    }
+                },
+            ],
+            'weight' => 'required|numeric|min:3',
+            'estimated_ready_at' => [
                 'required',
                 'date',
                 function ($attribute, $value, $fail) {
@@ -159,11 +168,21 @@ class TransactionController extends Controller
                 },
             ],
             'items' => 'nullable|array',
-            'items.*.clothing_type_id' => 'nullable|exists:clothing_types,id',
+            'items.*.clothing_type_id' => [
+                'nullable',
+                function ($attribute, $value, $fail) {
+                    if (empty($value)) {
+                        return;
+                    }
+                    $exists = ClothingType::where('id', $value)->exists();
+                    if (! $exists) {
+                        $fail('Jenis pakaian yang dipilih tidak valid.');
+                    }
+                },
+            ],
             'items.*.quantity' => 'nullable|integer|min:1',
         ], [
             'customer_id.required' => 'Pilih pelanggan terlebih dahulu.',
-            'customer_id.exists' => 'Pelanggan yang dipilih tidak valid.',
             'weight.required' => 'Berat laundry wajib diisi.',
             'weight.numeric' => 'Berat laundry harus berupa angka yang valid.',
             'weight.min' => 'Berat laundry minimal 3 kg.',
@@ -182,7 +201,6 @@ class TransactionController extends Controller
             $weight = (float) $validated['weight'];
             $laundryCost = $weight * $pricePerKg;
 
-            // Generate Transaction Number (TRX-YYYYMMDD-001)
             $todayPrefix = 'TRX-' . date('Ymd') . '-';
             $latestTrx = Transaction::where('transaction_number', 'like', $todayPrefix . '%')
                 ->orderBy('id', 'desc')
@@ -198,10 +216,10 @@ class TransactionController extends Controller
 
             $trxNumber = $todayPrefix . $nextSeq;
 
-            // Create transaction with placeholder totals first
             $transaction = Transaction::create([
                 'transaction_number' => $trxNumber,
                 'customer_id'        => $validated['customer_id'],
+                'user_id'            => Auth::id(),
                 'weight'             => $weight,
                 'price_per_kg'       => $pricePerKg,
                 'laundry_cost'       => $laundryCost,
@@ -215,7 +233,6 @@ class TransactionController extends Controller
 
             foreach ($items as $item) {
                 $clothingType = ClothingType::findOrFail($item['clothing_type_id']);
-                // SECURITY: price comes from DB, never from browser
                 $price = (float) $clothingType->price;
                 $quantity = (int) $item['quantity'];
                 $subtotal = $price * $quantity;
@@ -237,7 +254,27 @@ class TransactionController extends Controller
                 'grand_total'   => $grandTotal,
             ]);
 
-            return $transaction;
+            $savedTransaction = $transaction->fresh();
+
+            $this->activityLogger->log(
+                activity: 'transaction.created',
+                description: "Transaksi {$savedTransaction->transaction_number} berhasil dibuat.",
+                subject: $savedTransaction,
+                newValues: [
+                    'transaction_number' => $savedTransaction->transaction_number,
+                    'customer_id' => $savedTransaction->customer_id,
+                    'user_id' => $savedTransaction->user_id,
+                    'weight' => $savedTransaction->weight,
+                    'price_per_kg' => $savedTransaction->price_per_kg,
+                    'laundry_cost' => $savedTransaction->laundry_cost,
+                    'clothing_cost' => $savedTransaction->clothing_cost,
+                    'grand_total' => $savedTransaction->grand_total,
+                    'status' => $savedTransaction->status,
+                    'estimated_ready_at' => $savedTransaction->estimated_ready_at,
+                ],
+            );
+
+            return $savedTransaction;
         });
 
         return redirect()->route('transactions.show', $transaction)
@@ -273,20 +310,78 @@ class TransactionController extends Controller
             }
         }
 
-        $transaction->update(['status' => $validated['status']]);
+        $previousStatus = $transaction->status;
+        $newStatus = $validated['status'];
+
+        if ($previousStatus !== $newStatus) {
+            $statusLabels = [
+                'Received' => 'Diterima',
+                'Processing' => 'Sedang Diproses',
+                'Ready for Pickup' => 'Siap Diambil',
+                'Picked Up' => 'Sudah Diambil',
+            ];
+
+            $oldLabel = $statusLabels[$previousStatus] ?? $previousStatus;
+            $newLabel = $statusLabels[$newStatus] ?? $newStatus;
+
+            DB::transaction(function () use ($transaction, $previousStatus, $newStatus, $oldLabel, $newLabel) {
+                $transaction->update(['status' => $newStatus]);
+
+                $this->activityLogger->log(
+                    activity: 'transaction.status_changed',
+                    description: "Status transaksi {$transaction->transaction_number} diubah dari {$oldLabel} menjadi {$newLabel}.",
+                    subject: $transaction,
+                    oldValues: ['status' => $previousStatus],
+                    newValues: ['status' => $newStatus],
+                );
+            });
+        }
 
         return response()->json(['success' => true, 'message' => 'Status transaksi berhasil diperbarui.', 'data' => $transaction->fresh()]);
     }
 
-    public function receipt(Transaction $transaction)
+    public function receiptPdf(Transaction $transaction)
     {
-        $transaction->load(['customer', 'details.clothingType', 'payment']);
+        $transaction->load(['customer', 'user', 'details.clothingType', 'payment']);
 
         if (!$transaction->payment) {
             return redirect()->route('payments.create', $transaction)
                 ->with('error', 'Transaksi belum dibayar. Silakan lakukan pembayaran terlebih dahulu.');
         }
 
-        return view('transactions.receipt', compact('transaction'));
+        $pdfBytes = Pdf::loadView('transactions.receipt-pdf', compact('transaction'))
+            ->setPaper('a4', 'portrait')
+            ->output();
+
+        $filename = $this->buildSafePdfFilename($transaction->transaction_number);
+
+        $this->activityLogger->log(
+            activity: 'transaction.receipt_pdf_downloaded',
+            description: "Struk PDF transaksi {$transaction->transaction_number} berhasil diunduh.",
+            subject: $transaction,
+            newValues: [
+                'transaction_number' => $transaction->transaction_number,
+            ],
+        );
+
+        return response($pdfBytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_ATTACHMENT,
+                $filename
+            ),
+        ]);
+    }
+
+    private function buildSafePdfFilename(?string $transactionNumber): string
+    {
+        $sanitized = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) ($transactionNumber ?? '')) ?? '';
+        $sanitized = trim($sanitized, '-_');
+
+        if ($sanitized === '') {
+            $sanitized = 'transaksi';
+        }
+
+        return 'Struk-' . $sanitized . '.pdf';
     }
 }

@@ -4,11 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\Transaction;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
+    public function __construct(private ActivityLogger $activityLogger)
+    {
+    }
+
     public function create(Transaction $transaction)
     {
         if ($transaction->payment()->exists()) {
@@ -43,13 +48,28 @@ class PaymentController extends Controller
         $change = $amountPaid - $grandTotal;
 
         $payment = DB::transaction(function () use ($transaction, $amountPaid, $change, $validated) {
-            return Payment::create([
+            $payment = Payment::create([
                 'transaction_id' => $transaction->id,
                 'amount_paid' => $amountPaid,
                 'change' => $change,
                 'payment_method' => $validated['payment_method'],
                 'paid_at' => now(),
-            ]);
+            ])->fresh();
+
+            $this->activityLogger->log(
+                activity: 'payment.created',
+                description: "Pembayaran transaksi {$transaction->transaction_number} berhasil dicatat.",
+                subject: $payment,
+                newValues: [
+                    'transaction_id' => $payment->transaction_id,
+                    'amount_paid' => $payment->amount_paid,
+                    'change' => $payment->change,
+                    'payment_method' => $payment->payment_method,
+                    'paid_at' => $payment->paid_at,
+                ],
+            );
+
+            return $payment;
         });
 
         return redirect()->route('transactions.show', $transaction)

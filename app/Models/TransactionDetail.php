@@ -30,6 +30,6 @@ class TransactionDetail extends Model
 
     public function clothingType()
     {
-        return $this->belongsTo(ClothingType::class);
+        return $this->belongsTo(ClothingType::class)->withTrashed();
     }
 }

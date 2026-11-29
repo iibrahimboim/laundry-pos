@@ -3,10 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClothingType;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ClothingTypeController extends Controller
 {
+    public function __construct(private ActivityLogger $activityLogger)
+    {
+    }
+
     public function index(Request $request)
     {
         $query = ClothingType::query();
@@ -37,7 +43,21 @@ class ClothingTypeController extends Controller
             'price.min' => 'Harga tidak boleh negatif.',
         ]);
 
-        $clothingType = ClothingType::create($validated);
+        $clothingType = DB::transaction(function () use ($validated) {
+            $clothingType = ClothingType::create($validated);
+
+            $this->activityLogger->log(
+                activity: 'clothing_type.created',
+                description: "Jenis pakaian {$clothingType->name} berhasil ditambahkan.",
+                subject: $clothingType,
+                newValues: [
+                    'name' => $clothingType->name,
+                    'price' => $this->normalizeDecimal($clothingType->price),
+                ],
+            );
+
+            return $clothingType;
+        });
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'message' => 'Jenis pakaian berhasil ditambahkan.', 'data' => $clothingType], 201);
@@ -67,7 +87,40 @@ class ClothingTypeController extends Controller
             'price.min' => 'Harga tidak boleh negatif.',
         ]);
 
-        $clothingType->update($validated);
+        $originalName = $clothingType->name;
+        $originalPrice = $this->normalizeDecimal($clothingType->price);
+
+        $normalizedValidated = [
+            'name' => $validated['name'],
+            'price' => $this->normalizeDecimal($validated['price']),
+        ];
+
+        $oldValues = [];
+        $newValues = [];
+
+        if ($originalName !== $normalizedValidated['name']) {
+            $oldValues['name'] = $originalName;
+            $newValues['name'] = $normalizedValidated['name'];
+        }
+
+        if ($originalPrice !== $normalizedValidated['price']) {
+            $oldValues['price'] = $originalPrice;
+            $newValues['price'] = $normalizedValidated['price'];
+        }
+
+        if ($newValues !== []) {
+            DB::transaction(function () use ($clothingType, $normalizedValidated, $oldValues, $newValues) {
+                $clothingType->update($normalizedValidated);
+
+                $this->activityLogger->log(
+                    activity: 'clothing_type.updated',
+                    description: "Jenis pakaian {$clothingType->name} berhasil diperbarui.",
+                    subject: $clothingType,
+                    oldValues: $oldValues,
+                    newValues: $newValues,
+                );
+            });
+        }
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'message' => 'Jenis pakaian berhasil diperbarui.', 'data' => $clothingType->fresh()]);
@@ -78,12 +131,31 @@ class ClothingTypeController extends Controller
 
     public function destroy(Request $request, ClothingType $clothingType)
     {
-        $clothingType->delete();
+        $oldValues = [
+            'name' => $clothingType->name,
+            'price' => $this->normalizeDecimal($clothingType->price),
+        ];
+
+        DB::transaction(function () use ($clothingType, $oldValues) {
+            $clothingType->delete();
+
+            $this->activityLogger->log(
+                activity: 'clothing_type.deleted',
+                description: "Jenis pakaian {$clothingType->name} berhasil dihapus dari daftar aktif.",
+                subject: $clothingType,
+                oldValues: $oldValues,
+            );
+        });
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'message' => 'Jenis pakaian berhasil dihapus.']);
         }
 
         return redirect()->route('clothing-types.index')->with('success', 'Jenis pakaian berhasil dihapus.');
+    }
+
+    private function normalizeDecimal(mixed $value): string
+    {
+        return number_format((float) $value, 2, '.', '');
     }
 }

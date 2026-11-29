@@ -8,9 +8,9 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.5; }
-        nav { background: #1a1a2e; color: #fff; padding: 0 24px; display: flex; align-items: center; height: 56px; gap: 32px; }
-        nav .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
-        nav a { color: #cbd5e1; text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 6px; transition: background .15s; }
+        nav { background: #1a1a2e; color: #fff; padding: 8px 24px; display: flex; align-items: center; flex-wrap: wrap; min-height: 56px; gap: 8px 18px; }
+        nav .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+        nav a { color: #cbd5e1; text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 6px; transition: background .15s; white-space: nowrap; }
         nav a:hover, nav a.active { background: rgba(255,255,255,.12); color: #fff; }
         .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
         .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 24px; margin-bottom: 20px; }
@@ -70,6 +70,7 @@
         <a href="{{ route('clothing-types.index') }}" class="{{ request()->routeIs('clothing-types.*') ? 'active' : '' }}">Jenis Pakaian</a>
         @if(Auth::user()->isAdmin())
             <a href="{{ route('register') }}" class="{{ request()->routeIs('register') ? 'active' : '' }}">Daftar Pengguna</a>
+            <a href="{{ route('admin.activity-logs.index') }}" class="{{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">Riwayat Aktivitas</a>
         @endif
         <span style="margin-left:auto;display:flex;align-items:center;gap:12px;">
             <span style="color:#94a3b8;font-size:13px;">{{ Auth::user()->name }} ({{ Auth::user()->role === 'admin' ? 'Admin' : 'Kasir' }})</span>

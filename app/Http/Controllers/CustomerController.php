@@ -3,10 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
+    public function __construct(private ActivityLogger $activityLogger)
+    {
+    }
+
     public function index(Request $request)
     {
         $query = Customer::query();
@@ -42,7 +48,22 @@ class CustomerController extends Controller
             'address.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
-        $customer = Customer::create($validated);
+        $customer = DB::transaction(function () use ($validated) {
+            $customer = Customer::create($validated);
+
+            $this->activityLogger->log(
+                activity: 'customer.created',
+                description: "Pelanggan {$customer->name} berhasil ditambahkan.",
+                subject: $customer,
+                newValues: [
+                    'name' => $customer->name,
+                    'phone' => $customer->phone,
+                    'address' => $customer->address,
+                ],
+            );
+
+            return $customer;
+        });
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'message' => 'Pelanggan berhasil ditambahkan.', 'data' => $customer], 201);
@@ -82,7 +103,33 @@ class CustomerController extends Controller
             'address.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
-        $customer->update($validated);
+        $fields = ['name', 'phone', 'address'];
+        $originalValues = $customer->only($fields);
+
+        $customer->fill($validated);
+        $dirtyFields = array_intersect(array_keys($customer->getDirty()), $fields);
+
+        if ($dirtyFields !== []) {
+            DB::transaction(function () use ($customer, $originalValues, $dirtyFields) {
+                $customer->save();
+
+                $oldValues = [];
+                $newValues = [];
+
+                foreach ($dirtyFields as $field) {
+                    $oldValues[$field] = $originalValues[$field];
+                    $newValues[$field] = $customer->{$field};
+                }
+
+                $this->activityLogger->log(
+                    activity: 'customer.updated',
+                    description: "Data pelanggan {$customer->name} berhasil diperbarui.",
+                    subject: $customer,
+                    oldValues: $oldValues,
+                    newValues: $newValues,
+                );
+            });
+        }
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'message' => 'Data pelanggan berhasil diperbarui.', 'data' => $customer->fresh()]);
@@ -93,7 +140,22 @@ class CustomerController extends Controller
 
     public function destroy(Request $request, Customer $customer)
     {
-        $customer->delete();
+        $oldValues = [
+            'name' => $customer->name,
+            'phone' => $customer->phone,
+            'address' => $customer->address,
+        ];
+
+        DB::transaction(function () use ($customer, $oldValues) {
+            $customer->delete();
+
+            $this->activityLogger->log(
+                activity: 'customer.deleted',
+                description: "Pelanggan {$customer->name} berhasil dihapus dari daftar aktif.",
+                subject: $customer,
+                oldValues: $oldValues,
+            );
+        });
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'message' => 'Data pelanggan berhasil dihapus.']);

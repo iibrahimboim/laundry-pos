@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\CustomerController;
@@ -34,11 +35,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('transactions/{transaction}/payment', [PaymentController::class, 'create'])->name('payments.create');
     Route::post('transactions/{transaction}/payment', [PaymentController::class, 'store'])->name('payments.store');
-    Route::get('transactions/{transaction}/receipt', [TransactionController::class, 'receipt'])->name('transactions.receipt');
+    Route::get('transactions/{transaction}/receipt/pdf', [TransactionController::class, 'receiptPdf'])->name('transactions.receipt.pdf');
 
     // Admin only
     Route::middleware('admin')->group(function () {
         Route::get('register', [RegisterController::class, 'create'])->name('register');
         Route::post('register', [RegisterController::class, 'store']);
+        Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs.index');
+        Route::get('activity-logs/data', [ActivityLogController::class, 'data'])->name('admin.activity-logs.data');
+        Route::get('activity-logs/{activityLog}', [ActivityLogController::class, 'show'])
+            ->whereNumber('activityLog')
+            ->name('admin.activity-logs.show');
     });
 });

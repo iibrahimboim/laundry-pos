@@ -9,6 +9,7 @@ class Transaction extends Model
     protected $fillable = [
         'transaction_number',
         'customer_id',
+        'user_id',
         'weight',
         'price_per_kg',
         'laundry_cost',
@@ -32,7 +33,12 @@ class Transaction extends Model
 
     public function customer()
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(Customer::class)->withTrashed();
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function details()

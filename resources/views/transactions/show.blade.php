@@ -104,11 +104,13 @@
         </table>
     </div>
 
-    <div class="actions flex-between" style="border-top: 1px solid #e2e8f0; padding-top: 16px;">
+    <div class="actions flex-between" style="border-top: 1px solid #e2e8f0; padding-top: 16px; flex-wrap: wrap; gap: 8px;">
         <a href="{{ route('transactions.index') }}" class="btn btn-warning">Kembali ke Transaksi</a>
         @if($transaction->payment)
-            <span class="badge" style="background: #dcfce7; color: #166534; padding: 6px 12px; font-size: 13px;">Sudah Dibayar</span>
-            <a href="{{ route('transactions.receipt', $transaction) }}" class="btn btn-primary btn-sm">Lihat Struk</a>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="badge" style="background: #dcfce7; color: #166534; padding: 6px 12px; font-size: 13px;">Sudah Dibayar</span>
+                <a href="{{ route('transactions.receipt.pdf', $transaction) }}" class="btn btn-success btn-sm">Download PDF</a>
+            </div>
         @else
             <a href="{{ route('payments.create', $transaction) }}" class="btn btn-success">Proses Pembayaran</a>
         @endif
