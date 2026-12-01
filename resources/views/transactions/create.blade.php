@@ -28,9 +28,9 @@
 
         {{-- Laundry Weight --}}
         <div class="form-group">
-            <label for="weight">Berat Laundry (kg) <span style="color:#dc2626">*</span></label>
-            <input type="number" id="weight" name="weight" value="{{ old('weight') }}" step="0.1" min="3" placeholder="Min. 3 kg">
-            <p class="text-muted" style="margin-top:4px;">Harga: Rp 5.000 / kg | Berat minimum: 3 kg</p>
+            <label for="weight">Berat Laundry (kg) <span class="text-muted" style="font-weight:400;">(Opsional)</span></label>
+            <input type="number" id="weight" name="weight" value="{{ old('weight') }}" step="0.1" min="3" placeholder="Opsional (min. 3 kg jika diisi)">
+            <p class="text-muted" style="margin-top:4px;">Tarif: Rp 5.000 / kg | Opsional, namun jika diisi minimal 3 kg (atau pilih minimal 1 jenis pakaian di bawah).</p>
             @error('weight') <p class="error">{{ $message }}</p> @enderror
         </div>
 

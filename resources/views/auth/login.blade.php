@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <title>Masuk - Laundry POS</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.5; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .login-card { background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 40px 32px; width: 100%; max-width: 400px; }
-        .login-card h1 { font-size: 22px; text-align: center; margin-bottom: 4px; color: #1a1a2e; }
-        .login-card .subtitle { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.1); padding: 34px 32px; width: 100%; max-width: 410px; }
+        .login-logo { display: block; width: 220px; max-width: 100%; height: auto; margin: 0 auto 12px; }
+        .login-card .subtitle { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 22px; }
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151; }
         .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; font-family: inherit; transition: border-color .15s; }
@@ -25,7 +26,7 @@
 </head>
 <body>
     <div class="login-card">
-        <h1>LAUNDRY POS</h1>
+        <img src="{{ asset('images/logo-full.png') }}" alt="Laundry-Pos - Sistem Kasir &amp; Operasional" class="login-logo">
         <p class="subtitle">Silakan masuk untuk melanjutkan</p>
 
         @if($errors->any())

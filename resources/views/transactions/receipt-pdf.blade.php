@@ -6,11 +6,6 @@
         'Picked Up' => 'Sudah Diambil',
     ];
 
-    $paymentMethodLabels = [
-        'Cash' => 'Tunai (Cash)',
-        'QRIS' => 'QRIS',
-    ];
-
     $indonesianMonths = [
         1 => 'Januari',
         2 => 'Februari',
@@ -38,7 +33,7 @@
     };
 
     $formatWeight = function ($weight): string {
-        if ($weight === null || $weight === '') {
+        if ($weight === null || $weight === '' || (float) $weight <= 0) {
             return '-';
         }
 
@@ -77,6 +72,15 @@
         'Picked Up' => ['bg' => '#dcfce7', 'text' => '#166534', 'border' => '#bbf7d0'],
     ];
     $statusColor = $statusColors[$transaction->status] ?? ['bg' => '#f1f5f9', 'text' => '#334155', 'border' => '#cbd5e1'];
+
+    $logoIconPath = public_path('images/logo-icon.png');
+    $logoWordmarkPath = public_path('images/logo-wordmark.png');
+    $logoIconDataUri = file_exists($logoIconPath)
+        ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoIconPath))
+        : null;
+    $logoWordmarkDataUri = file_exists($logoWordmarkPath)
+        ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoWordmarkPath))
+        : null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -371,7 +375,20 @@
     <table class="header-table">
         <tr>
             <td style="width: 60%;">
-                <p class="brand-title">LAUNDRY POS</p>
+                @if($logoIconDataUri && $logoWordmarkDataUri)
+                    <table style="width: auto; border-collapse: collapse; margin-bottom: 4px;">
+                        <tr>
+                            <td style="padding: 0 8px 0 0; vertical-align: middle;">
+                                <img src="{{ $logoIconDataUri }}" alt="Ikon Laundry-Pos" style="height: 38px; width: auto; display: block;">
+                            </td>
+                            <td style="padding: 0; vertical-align: middle;">
+                                <img src="{{ $logoWordmarkDataUri }}" alt="Laundry-Pos" style="height: 22px; width: auto; display: block;">
+                            </td>
+                        </tr>
+                    </table>
+                @else
+                    <p class="brand-title">LAUNDRY POS</p>
+                @endif
                 <p class="doc-title">Bukti Pembayaran Laundry</p>
                 <p class="doc-subtitle">Ringkasan Resmi Transaksi dan Pembayaran Layanan Laundry</p>
             </td>
@@ -450,7 +467,7 @@
                 <tr>
                     <td>Layanan Laundry Kiloan</td>
                     <td class="text-right">{{ $formatWeight($transaction->weight) }}</td>
-                    <td class="text-right">{{ $formatRupiah($transaction->price_per_kg) }}</td>
+                    <td class="text-right">{{ (float) $transaction->weight > 0 ? $formatRupiah($transaction->price_per_kg) : '-' }}</td>
                     <td class="text-right font-bold">{{ $formatRupiah($transaction->laundry_cost) }}</td>
                 </tr>
             </tbody>
@@ -496,16 +513,24 @@
                         <table class="kv-table">
                             <tr>
                                 <td class="kv-label">Metode Pembayaran</td>
-                                <td class="kv-value font-bold">{{ $paymentMethodLabels[$payment->payment_method] ?? $payment->payment_method }}</td>
+                                <td class="kv-value font-bold">{{ $payment->payment_method }}</td>
                             </tr>
+                            @if($payment->midtrans_order_id)
+                                <tr>
+                                    <td class="kv-label">ID Order Midtrans</td>
+                                    <td class="kv-value">{{ $payment->midtrans_order_id }}</td>
+                                </tr>
+                            @endif
                             <tr>
                                 <td class="kv-label">Jumlah Dibayar</td>
                                 <td class="kv-value font-bold">{{ $formatRupiah($payment->amount_paid) }}</td>
                             </tr>
-                            <tr>
-                                <td class="kv-label">Kembalian</td>
-                                <td class="kv-value">{{ $formatRupiah($payment->change) }}</td>
-                            </tr>
+                            @if((float) $payment->change > 0)
+                                <tr>
+                                    <td class="kv-label">Kembalian</td>
+                                    <td class="kv-value">{{ $formatRupiah($payment->change) }}</td>
+                                </tr>
+                            @endif
                             <tr>
                                 <td class="kv-label">Tanggal Pembayaran</td>
                                 <td class="kv-value">{{ $formatDateTime($payment->paid_at) }}</td>

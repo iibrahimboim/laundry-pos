@@ -534,6 +534,9 @@
         quantity: 'Jumlah',
         price: 'Harga',
         subtotal: 'Subtotal',
+        midtrans_order_id: 'ID Order Midtrans',
+        midtrans_transaction_id: 'ID Transaksi Midtrans',
+        midtrans_payment_type: 'Kanal Pembayaran Midtrans',
         amount_paid: 'Jumlah Dibayar',
         change: 'Kembalian',
         payment_method: 'Metode Pembayaran',
@@ -564,10 +567,7 @@
         'Picked Up': 'Sudah Diambil (Picked Up)'
     };
 
-    var paymentMethodLabels = {
-        'Cash': 'Tunai (Cash)',
-        'QRIS': 'QRIS'
-    };
+    var paymentMethodLabels = {};
 
     var roleLabels = {
         'admin': 'Admin',

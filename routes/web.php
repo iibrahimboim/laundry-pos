@@ -15,6 +15,9 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
+// Midtrans webhook notification (public, verified via SHA-512 signature)
+Route::post('midtrans/notification', [PaymentController::class, 'notification'])->name('midtrans.notification');
+
 // Authenticated routes
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
@@ -34,7 +37,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('transactions', TransactionController::class)->only(['index', 'create', 'store', 'show']);
 
     Route::get('transactions/{transaction}/payment', [PaymentController::class, 'create'])->name('payments.create');
-    Route::post('transactions/{transaction}/payment', [PaymentController::class, 'store'])->name('payments.store');
+    Route::post('transactions/{transaction}/payment/snap', [PaymentController::class, 'snap'])->name('payments.snap');
+    Route::post('transactions/{transaction}/payment/verify', [PaymentController::class, 'verify'])->name('payments.verify');
     Route::get('transactions/{transaction}/receipt/pdf', [TransactionController::class, 'receiptPdf'])->name('transactions.receipt.pdf');
 
     // Admin only

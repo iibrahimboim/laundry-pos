@@ -68,8 +68,8 @@
             <tbody>
                 <tr>
                     <td>Layanan Laundry (Kiloan)</td>
-                    <td class="text-right">{{ number_format($transaction->weight, 1) }} kg</td>
-                    <td class="text-right">Rp {{ number_format($transaction->price_per_kg, 0, ',', '.') }} / kg</td>
+                    <td class="text-right">{{ (float) $transaction->weight > 0 ? number_format($transaction->weight, 1, ',', '.') . ' kg' : '-' }}</td>
+                    <td class="text-right">{{ (float) $transaction->weight > 0 ? 'Rp ' . number_format($transaction->price_per_kg, 0, ',', '.') . ' / kg' : '-' }}</td>
                     <td class="text-right"><strong>Rp {{ number_format($transaction->laundry_cost, 0, ',', '.') }}</strong></td>
                 </tr>
                 @forelse($transaction->details as $detail)
@@ -122,17 +122,31 @@
         <h3 style="font-size:16px; margin-bottom:12px; color:#334155;">Detail Pembayaran</h3>
         <table>
             <tr>
-                <th style="width: 140px;">Jumlah Dibayar</th>
+                <th style="width: 180px;">Metode Pembayaran</th>
+                <td>{{ $transaction->payment->payment_method }}</td>
+            </tr>
+            @if($transaction->payment->midtrans_order_id)
+                <tr>
+                    <th>ID Order Midtrans</th>
+                    <td><code>{{ $transaction->payment->midtrans_order_id }}</code></td>
+                </tr>
+            @endif
+            @if($transaction->payment->midtrans_transaction_id)
+                <tr>
+                    <th>ID Transaksi Midtrans</th>
+                    <td><code>{{ $transaction->payment->midtrans_transaction_id }}</code></td>
+                </tr>
+            @endif
+            <tr>
+                <th>Jumlah Dibayar</th>
                 <td>Rp {{ number_format($transaction->payment->amount_paid, 0, ',', '.') }}</td>
             </tr>
-            <tr>
-                <th>Kembalian</th>
-                <td>Rp {{ number_format($transaction->payment->change, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <th>Metode Pembayaran</th>
-                <td>{{ $transaction->payment->payment_method === 'Cash' ? 'Tunai' : $transaction->payment->payment_method }}</td>
-            </tr>
+            @if((float) $transaction->payment->change > 0)
+                <tr>
+                    <th>Kembalian</th>
+                    <td>Rp {{ number_format($transaction->payment->change, 0, ',', '.') }}</td>
+                </tr>
+            @endif
             <tr>
                 <th>Waktu Pembayaran</th>
                 <td>{{ $transaction->payment->paid_at->format('d F Y, H:i') }}</td>

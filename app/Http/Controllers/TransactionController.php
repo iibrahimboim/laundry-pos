@@ -74,7 +74,9 @@ class TransactionController extends Controller
                     ->select('transactions.*');
             })
             ->editColumn('weight', function ($trx) {
-                return number_format($trx->weight, 1, ',', '.') . ' kg';
+                return (float) $trx->weight > 0
+                    ? number_format($trx->weight, 1, ',', '.') . ' kg'
+                    : '-';
             })
             ->editColumn('grand_total', function ($trx) {
                 return '<strong style="color:#2563eb;">Rp ' . number_format($trx->grand_total ?? $trx->laundry_cost, 0, ',', '.') . '</strong>';
@@ -152,7 +154,7 @@ class TransactionController extends Controller
                     }
                 },
             ],
-            'weight' => 'required|numeric|min:3',
+            'weight' => 'nullable|numeric|min:3',
             'estimated_ready_at' => [
                 'required',
                 'date',
@@ -183,9 +185,8 @@ class TransactionController extends Controller
             'items.*.quantity' => 'nullable|integer|min:1',
         ], [
             'customer_id.required' => 'Pilih pelanggan terlebih dahulu.',
-            'weight.required' => 'Berat laundry wajib diisi.',
             'weight.numeric' => 'Berat laundry harus berupa angka yang valid.',
-            'weight.min' => 'Berat laundry minimal 3 kg.',
+            'weight.min' => 'Berat laundry minimal 3 kg jika diisi.',
             'estimated_ready_at.required' => 'Perkiraan waktu selesai wajib diisi.',
             'estimated_ready_at.date' => 'Perkiraan waktu selesai harus berupa tanggal dan waktu yang valid.',
             'items.*.quantity.integer' => 'Jumlah pakaian harus berupa bilangan bulat.',
@@ -196,9 +197,16 @@ class TransactionController extends Controller
             ->filter(fn ($item) => !empty($item['clothing_type_id']) && !empty($item['quantity']))
             ->values();
 
-        $transaction = DB::transaction(function () use ($validated, $items) {
+        $hasWeight = isset($validated['weight']) && $validated['weight'] !== '';
+        if (! $hasWeight && $items->isEmpty()) {
+            return back()
+                ->withErrors(['weight' => 'Isi berat laundry (minimal 3 kg) atau pilih minimal satu jenis pakaian tambahan.'])
+                ->withInput();
+        }
+
+        $transaction = DB::transaction(function () use ($validated, $items, $hasWeight) {
             $pricePerKg = 5000;
-            $weight = (float) $validated['weight'];
+            $weight = $hasWeight ? (float) $validated['weight'] : 0.0;
             $laundryCost = $weight * $pricePerKg;
 
             $todayPrefix = 'TRX-' . date('Ymd') . '-';

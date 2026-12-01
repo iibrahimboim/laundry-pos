@@ -4,15 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <title>@yield('title', 'Laundry POS')</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.5; }
-        nav { background: #1a1a2e; color: #fff; padding: 8px 24px; display: flex; align-items: center; flex-wrap: wrap; min-height: 56px; gap: 8px 18px; }
-        nav .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
-        nav a { color: #cbd5e1; text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 6px; transition: background .15s; white-space: nowrap; }
-        nav a:hover, nav a.active { background: rgba(255,255,255,.12); color: #fff; }
-        .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+        .nav-shell { max-width: 1200px; margin: 16px auto 0; padding: 0 20px; position: sticky; top: 12px; z-index: 100; }
+        nav { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid #dbeafe; box-shadow: 0 10px 28px rgba(5, 40, 76, 0.08); color: #0f172a; padding: 8px 14px 8px 18px; border-radius: 9999px; display: flex; align-items: center; flex-wrap: wrap; min-height: 60px; gap: 6px; }
+        nav .brand-logo { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; margin-right: 6px; border-radius: 9999px; text-decoration: none; transition: transform .18s ease, background .18s ease; flex-shrink: 0; }
+        nav .brand-logo:hover { background: #f0f9ff; transform: translateY(-1px); }
+        nav .brand-logo-icon { height: 30px; width: auto; display: block; }
+        nav .brand-logo-wordmark { height: 19px; width: auto; display: block; }
+        nav .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+        nav a:not(.brand-logo) { color: #475569; text-decoration: none; font-size: 13.5px; font-weight: 500; padding: 8px 14px; border-radius: 9999px; transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; white-space: nowrap; }
+        nav a:not(.brand-logo):hover { background: #e0f2fe; color: #0369a1; transform: translateY(-1px); }
+        nav a:not(.brand-logo).active { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: #ffffff; font-weight: 600; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28); }
+        nav .nav-user-area { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+        nav .user-pill { display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9999px; padding: 5px 12px; font-size: 13px; color: #0f172a; font-weight: 600; white-space: nowrap; }
+        nav .user-role-tag { background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
+        nav .user-role-tag.admin { background: #e0e7ff; color: #3730a3; }
+        nav .btn-logout { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 9999px; padding: 7px 15px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .15s ease, box-shadow .18s ease; }
+        nav .btn-logout:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
+        nav .btn-logout:active { transform: scale(.97); }
+        @media (max-width: 1080px) {
+            nav { border-radius: 24px; padding: 12px 14px; gap: 8px; }
+            nav .nav-user-area { margin-left: 0; width: 100%; justify-content: space-between; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+        }
+        .container { max-width: 1200px; margin: 20px auto 28px; padding: 0 20px; }
         .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 24px; margin-bottom: 20px; }
         .card h2 { font-size: 20px; margin-bottom: 16px; color: #1a1a2e; }
         table { width: 100%; border-collapse: collapse; }
@@ -62,24 +80,34 @@
     @stack('styles')
 </head>
 <body>
-    <nav>
-        <span class="brand">LAUNDRY POS</span>
-        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dasbor</a>
-        <a href="{{ route('transactions.index') }}" class="{{ request()->routeIs('transactions.*') ? 'active' : '' }}">Transaksi</a>
-        <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">Pelanggan</a>
-        <a href="{{ route('clothing-types.index') }}" class="{{ request()->routeIs('clothing-types.*') ? 'active' : '' }}">Jenis Pakaian</a>
-        @if(Auth::user()->isAdmin())
-            <a href="{{ route('register') }}" class="{{ request()->routeIs('register') ? 'active' : '' }}">Daftar Pengguna</a>
-            <a href="{{ route('admin.activity-logs.index') }}" class="{{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">Riwayat Aktivitas</a>
-        @endif
-        <span style="margin-left:auto;display:flex;align-items:center;gap:12px;">
-            <span style="color:#94a3b8;font-size:13px;">{{ Auth::user()->name }} ({{ Auth::user()->role === 'admin' ? 'Admin' : 'Kasir' }})</span>
-            <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                @csrf
-                <button type="submit" class="btn btn-danger btn-sm">Keluar</button>
-            </form>
-        </span>
-    </nav>
+    <div class="nav-shell">
+        <nav>
+            <a href="{{ route('dashboard') }}" class="brand-logo" aria-label="Laundry-Pos">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Ikon Laundry-Pos" class="brand-logo-icon">
+                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Laundry-Pos" class="brand-logo-wordmark">
+            </a>
+            <div class="nav-links">
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dasbor</a>
+                <a href="{{ route('transactions.index') }}" class="{{ request()->routeIs('transactions.*') ? 'active' : '' }}">Transaksi</a>
+                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">Pelanggan</a>
+                <a href="{{ route('clothing-types.index') }}" class="{{ request()->routeIs('clothing-types.*') ? 'active' : '' }}">Jenis Pakaian</a>
+                @if(Auth::user()->isAdmin())
+                    <a href="{{ route('register') }}" class="{{ request()->routeIs('register') ? 'active' : '' }}">Daftar Pengguna</a>
+                    <a href="{{ route('admin.activity-logs.index') }}" class="{{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">Riwayat Aktivitas</a>
+                @endif
+            </div>
+            <div class="nav-user-area">
+                <span class="user-pill">
+                    <span>{{ Auth::user()->name }}</span>
+                    <span class="user-role-tag {{ Auth::user()->role === 'admin' ? 'admin' : '' }}">{{ Auth::user()->role === 'admin' ? 'Admin' : 'Kasir' }}</span>
+                </span>
+                <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                    @csrf
+                    <button type="submit" class="btn-logout">Keluar</button>
+                </form>
+            </div>
+        </nav>
+    </div>
 
     <div class="container">
         @if(session('success'))

@@ -8,9 +8,12 @@ class Payment extends Model
 {
     protected $fillable = [
         'transaction_id',
+        'midtrans_order_id',
+        'midtrans_transaction_id',
         'amount_paid',
         'change',
         'payment_method',
+        'midtrans_payment_type',
         'paid_at',
     ];
 

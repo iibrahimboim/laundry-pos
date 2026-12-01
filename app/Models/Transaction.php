@@ -17,6 +17,8 @@ class Transaction extends Model
         'grand_total',
         'status',
         'estimated_ready_at',
+        'midtrans_order_id',
+        'midtrans_snap_token',
     ];
 
     protected function casts(): array
