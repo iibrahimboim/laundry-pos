@@ -83,6 +83,8 @@ class CustomerController extends Controller
 
     public function edit(Customer $customer)
     {
+        abort_unless(request()->user()?->isAdmin(), 403);
+
         if (request()->expectsJson()) {
             return response()->json(['success' => true, 'data' => $customer]);
         }
@@ -92,6 +94,8 @@ class CustomerController extends Controller
 
     public function update(Request $request, Customer $customer)
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         $validated = $request->validate([
             'name'    => 'required|string|max:255',
             'phone'   => 'nullable|string|max:20',
@@ -140,6 +144,8 @@ class CustomerController extends Controller
 
     public function destroy(Request $request, Customer $customer)
     {
+        abort_unless($request->user()?->isAdmin(), 403);
+
         $oldValues = [
             'name' => $customer->name,
             'phone' => $customer->phone,

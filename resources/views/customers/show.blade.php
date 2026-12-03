@@ -26,7 +26,9 @@
 
     <div class="actions">
         <a href="{{ route('customers.index') }}" class="btn btn-warning">Kembali</a>
-        <a href="{{ route('customers.edit', $customer) }}" class="btn btn-primary">Edit</a>
+        @if(Auth::user()->isAdmin())
+            <a href="{{ route('customers.edit', $customer) }}" class="btn btn-primary">Edit</a>
+        @endif
     </div>
 </div>
 @endsection

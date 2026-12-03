@@ -15,7 +15,7 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
-// Midtrans webhook notification (public, verified via SHA-512 signature)
+// Midtrans webhook notification 
 Route::post('midtrans/notification', [PaymentController::class, 'notification'])->name('midtrans.notification');
 
 // Authenticated routes
@@ -30,7 +30,7 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
-    Route::resource('customers', CustomerController::class);
+    Route::resource('customers', CustomerController::class)->only(['index', 'create', 'store', 'show']);
     Route::resource('clothing-types', ClothingTypeController::class);
     Route::get('transactions/data', [TransactionController::class, 'data'])->name('transactions.data');
     Route::patch('transactions/{transaction}/status', [TransactionController::class, 'updateStatus'])->name('transactions.updateStatus');
@@ -43,8 +43,12 @@ Route::middleware('auth')->group(function () {
 
     // Admin only
     Route::middleware('admin')->group(function () {
+        Route::resource('customers', CustomerController::class)->only(['edit', 'update', 'destroy']);
         Route::get('register', [RegisterController::class, 'create'])->name('register');
         Route::post('register', [RegisterController::class, 'store']);
+        Route::get('users/{user}/edit', [RegisterController::class, 'edit'])->name('users.edit');
+        Route::put('users/{user}', [RegisterController::class, 'update'])->name('users.update');
+        Route::delete('users/{user}', [RegisterController::class, 'destroy'])->name('users.destroy');
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs.index');
         Route::get('activity-logs/data', [ActivityLogController::class, 'data'])->name('admin.activity-logs.data');
         Route::get('activity-logs/{activityLog}', [ActivityLogController::class, 'show'])

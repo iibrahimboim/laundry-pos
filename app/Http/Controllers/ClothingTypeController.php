@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 class ClothingTypeController extends Controller
 {
-    public function __construct(private ActivityLogger $activityLogger)
-    {
-    }
+    public function __construct(
+        private ActivityLogger $activityLogger
+    ) {}
 
     public function index(Request $request)
     {
@@ -34,7 +34,7 @@ class ClothingTypeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'  => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
         ], [
             'name.required' => 'Nama jenis pakaian wajib diisi.',
@@ -66,6 +66,15 @@ class ClothingTypeController extends Controller
         return redirect()->route('clothing-types.index')->with('success', 'Jenis pakaian berhasil ditambahkan.');
     }
 
+    public function show(ClothingType $clothingType)
+    {
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'data' => $clothingType]);
+        }
+
+        return redirect()->route('clothing-types.edit', $clothingType);
+    }
+
     public function edit(ClothingType $clothingType)
     {
         if (request()->expectsJson()) {
@@ -78,7 +87,7 @@ class ClothingTypeController extends Controller
     public function update(Request $request, ClothingType $clothingType)
     {
         $validated = $request->validate([
-            'name'  => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
         ], [
             'name.required' => 'Nama jenis pakaian wajib diisi.',

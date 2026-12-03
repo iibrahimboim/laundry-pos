@@ -20,7 +20,7 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
+    public function down(): voida
     {
         Schema::table('payments', function (Blueprint $table) {
             $table->dropIndex(['midtrans_order_id']);

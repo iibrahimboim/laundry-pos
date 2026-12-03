@@ -38,8 +38,10 @@
                         <td>
                             <div class="actions">
                                 <a href="{{ route('customers.show', $customer) }}" class="btn btn-success btn-sm">Lihat</a>
-                                <button class="btn btn-warning btn-sm btn-edit-customer" data-id="{{ $customer->id }}">Edit</button>
-                                <button class="btn btn-danger btn-sm btn-delete-customer" data-id="{{ $customer->id }}">Hapus</button>
+                                @if(Auth::user()->isAdmin())
+                                    <button class="btn btn-warning btn-sm btn-edit-customer" data-id="{{ $customer->id }}">Edit</button>
+                                    <button class="btn btn-danger btn-sm btn-delete-customer" data-id="{{ $customer->id }}">Hapus</button>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -97,12 +99,14 @@
     $('#btn-add-customer').on('click', function(){ editingId = null; $('#customer-form')[0].reset(); $('.error').hide(); openModal('Tambah Pelanggan'); });
     $('#btn-cancel-customer').on('click', closeModal);
     $('#customer-modal').on('click', function(e){ if(e.target === this) closeModal(); });
+    @if(Auth::user()->isAdmin())
     $(document).on('click', '.btn-edit-customer', function(){
         var id = $(this).data('id'); editingId = id; $('.error').hide();
         $.ajax({ url: '/customers/' + id, headers: { 'Accept': 'application/json' }, success: function(res){
             if(res.success){ $('#customer-name').val(res.data.name); $('#customer-phone').val(res.data.phone||''); $('#customer-address').val(res.data.address||''); openModal('Edit Pelanggan'); }
         }, error: handleAjaxError });
     });
+    @endif
     $('#customer-form').on('submit', function(e){
         e.preventDefault(); $('.error').hide().text('');
         var data = { name: $('#customer-name').val(), phone: $('#customer-phone').val(), address: $('#customer-address').val() };
@@ -129,12 +133,14 @@
             complete: function(){ $btn.prop('disabled', false).text(editingId ? 'Perbarui Pelanggan' : 'Simpan Pelanggan'); }
         });
     });
+    @if(Auth::user()->isAdmin())
     $(document).on('click', '.btn-delete-customer', function(){
         var id = $(this).data('id'); if(!confirm('Hapus pelanggan ini?')) return;
         $.ajax({ url: '/customers/' + id, type: 'POST', data: { _method: 'DELETE' }, headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
             success: function(res){ $('#row-customer-' + id).fadeOut(200, function(){ $(this).remove(); }); showToast('success', res.message); },
             error: handleAjaxError });
     });
+    @endif
 })(jQuery);
 </script>
 @endpush

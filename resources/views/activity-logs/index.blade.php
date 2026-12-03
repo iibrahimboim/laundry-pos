@@ -335,6 +335,11 @@
                     <option value="auth.login" {{ request('activity') === 'auth.login' ? 'selected' : '' }}>Masuk Sistem (auth.login)</option>
                     <option value="auth.logout" {{ request('activity') === 'auth.logout' ? 'selected' : '' }}>Keluar Sistem (auth.logout)</option>
                 </optgroup>
+                <optgroup label="Pengguna">
+                    <option value="user.created" {{ request('activity') === 'user.created' ? 'selected' : '' }}>Pengguna Ditambahkan (user.created)</option>
+                    <option value="user.updated" {{ request('activity') === 'user.updated' ? 'selected' : '' }}>Pengguna Diperbarui (user.updated)</option>
+                    <option value="user.deleted" {{ request('activity') === 'user.deleted' ? 'selected' : '' }}>Pengguna Dihapus (user.deleted)</option>
+                </optgroup>
                 <optgroup label="Pelanggan">
                     <option value="customer.created" {{ request('activity') === 'customer.created' ? 'selected' : '' }}>Pelanggan Ditambahkan (customer.created)</option>
                     <option value="customer.updated" {{ request('activity') === 'customer.updated' ? 'selected' : '' }}>Pelanggan Diperbarui (customer.updated)</option>
@@ -493,6 +498,9 @@
     var activityMeta = {
         'auth.login': { label: 'Masuk Sistem', cls: 'badge-cat-auth' },
         'auth.logout': { label: 'Keluar Sistem', cls: 'badge-cat-auth' },
+        'user.created': { label: 'Pengguna Ditambahkan', cls: 'badge-cat-customer' },
+        'user.updated': { label: 'Pengguna Diperbarui', cls: 'badge-cat-customer' },
+        'user.deleted': { label: 'Pengguna Dihapus', cls: 'badge-cat-danger' },
         'customer.created': { label: 'Pelanggan Ditambahkan', cls: 'badge-cat-customer' },
         'customer.updated': { label: 'Pelanggan Diperbarui', cls: 'badge-cat-customer' },
         'customer.deleted': { label: 'Pelanggan Dihapus', cls: 'badge-cat-danger' },

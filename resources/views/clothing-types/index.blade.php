@@ -92,8 +92,8 @@
         var id = $(this).data('id');
         editingId = id;
         $('.error').hide();
-        $.get('/clothing-types/' + id, function(res){
-            if(res.success){ $('#clothing-name').val(res.data.name); $('#clothing-price').val(res.data.price); openModal('Edit Jenis Pakaian'); }
+        $.get('/clothing-types/' + id + '/edit', function(res){
+            if(res.success){ $('#clothing-name').val(res.data.name); $('#clothing-price').val(Number(res.data.price)); openModal('Edit Jenis Pakaian'); }
         }, 'json').fail(handleAjaxError);
     });
 
