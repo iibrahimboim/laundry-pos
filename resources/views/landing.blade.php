@@ -35,41 +35,99 @@
             flex-direction: column;
         }
 
-        /* Sticky Navbar */
-        .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 60;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border);
-        }
-        .navbar-inner {
+        /* Sticky Floating Capsule Navbar (seragam dengan mesin kasir) */
+        .nav-shell {
             max-width: 1120px;
-            margin: 0 auto;
-            padding: 14px 24px;
+            width: 100%;
+            margin: 16px auto 0;
+            padding: 0 24px;
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+        }
+        .capsule-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #dbeafe;
+            box-shadow: 0 10px 28px rgba(5, 40, 76, 0.08);
+            color: #0f172a;
+            padding: 8px 14px 8px 18px;
+            border-radius: 9999px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 16px;
             flex-wrap: wrap;
+            min-height: 60px;
+            gap: 6px;
         }
-        .brand {
+        .capsule-nav .brand-logo {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            padding: 4px 10px 4px 4px;
+            margin-right: 6px;
+            border-radius: 9999px;
             text-decoration: none;
+            transition: transform .18s ease, background .18s ease;
             flex-shrink: 0;
         }
-        .brand-icon { height: 32px; width: auto; display: block; }
-        .brand-wordmark { height: 20px; width: auto; display: block; }
-        .nav-actions {
+        .capsule-nav .brand-logo:hover {
+            background: #f0f9ff;
+            transform: translateY(-1px);
+        }
+        .capsule-nav .brand-logo-icon { height: 30px; width: auto; display: block; }
+        .capsule-nav .brand-logo-wordmark { height: 19px; width: auto; display: block; }
+        .capsule-nav .nav-links {
             display: flex;
             align-items: center;
-            gap: 10px;
             flex-wrap: wrap;
+            gap: 4px;
         }
+        .capsule-nav .nav-links a {
+            color: #475569;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 9999px;
+            transition: background .18s ease, color .18s ease, transform .18s ease;
+            white-space: nowrap;
+        }
+        .capsule-nav .nav-links a:hover {
+            background: #e0f2fe;
+            color: #0369a1;
+            transform: translateY(-1px);
+        }
+        .capsule-nav .nav-links a.active {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .capsule-nav .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .capsule-nav .btn-staff-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--navy);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            transition: background .18s ease, transform .15s ease;
+            white-space: nowrap;
+        }
+        .capsule-nav .btn-staff-pill:hover {
+            background: var(--navy-hover);
+            transform: translateY(-1px);
+        }
+        .capsule-nav .btn-staff-pill:active { transform: scale(.97); }
 
         /* Buttons */
         .btn {
@@ -458,7 +516,9 @@
         }
         @media (max-width: 680px) {
             .page-wrap { padding: 28px 16px 48px; }
-            .navbar-inner { padding: 12px 16px; }
+            .nav-shell { padding: 0 16px; margin-top: 12px; }
+            .capsule-nav { border-radius: 24px; padding: 12px 14px; gap: 8px; }
+            .capsule-nav .nav-right { margin-left: 0; width: 100%; justify-content: flex-end; padding-top: 6px; border-top: 1px solid #e2e8f0; }
             .hero h1 { font-size: 28px; }
             .hero p { font-size: 14.5px; }
             .hero-search { flex-direction: column; padding: 10px; }
@@ -468,26 +528,23 @@
     </style>
 </head>
 <body>
-    <header class="navbar">
-        <div class="navbar-inner">
-            <a href="{{ route('landing') }}" class="brand" aria-label="Laundry-Pos Beranda">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="Ikon Laundry-Pos" class="brand-icon">
-                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Laundry-Pos" class="brand-wordmark">
+    <div class="nav-shell">
+        <nav class="capsule-nav" aria-label="Navigasi Utama">
+            <a href="{{ route('landing') }}" class="brand-logo" aria-label="Laundry-Pos Beranda">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Ikon Laundry-Pos" class="brand-logo-icon">
+                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Laundry-Pos" class="brand-logo-wordmark">
             </a>
 
-            <nav class="nav-actions" aria-label="Navigasi Utama">
-                <a href="{{ route('tracking.index') }}" class="btn btn-outline">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    Cek Status Cucian
-                </a>
+            <div class="nav-links">
+                <a href="{{ route('landing') }}" class="{{ request()->routeIs('landing') ? 'active' : '' }}">Beranda</a>
+                <a href="{{ route('tracking.index') }}" class="{{ request()->routeIs('tracking.*') ? 'active' : '' }}">Cek Status Cucian</a>
+            </div>
 
+            <div class="nav-right">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary">Buka Dasbor</a>
+                    <a href="{{ route('dashboard') }}" class="btn-staff-pill">Buka Dasbor</a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-primary">
+                    <a href="{{ route('login') }}" class="btn-staff-pill">
                         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -495,9 +552,9 @@
                         Login Staf
                     </a>
                 @endauth
-            </nav>
-        </div>
-    </header>
+            </div>
+        </nav>
+    </div>
 
     <main class="page-wrap">
         <section class="hero">

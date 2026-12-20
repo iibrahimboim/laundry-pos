@@ -16,74 +16,97 @@
             display: flex;
             flex-direction: column;
         }
-        .topbar {
-            background: rgba(255, 255, 255, 0.96);
-            border-bottom: 1px solid #dbeafe;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-        .topbar-inner {
+        .nav-shell {
             max-width: 960px;
-            margin: 0 auto;
-            padding: 12px 20px;
+            width: 100%;
+            margin: 16px auto 0;
+            padding: 0 20px;
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+        }
+        nav.capsule-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #dbeafe;
+            box-shadow: 0 10px 28px rgba(5, 40, 76, 0.08);
+            color: #0f172a;
+            padding: 8px 14px 8px 18px;
+            border-radius: 9999px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
             flex-wrap: wrap;
+            min-height: 60px;
+            gap: 6px;
         }
-        .brand {
+        nav.capsule-nav .brand-logo {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            padding: 4px 10px 4px 4px;
+            margin-right: 6px;
+            border-radius: 9999px;
             text-decoration: none;
+            transition: transform .18s ease, background .18s ease;
+            flex-shrink: 0;
         }
-        .brand-icon { height: 32px; width: auto; display: block; }
-        .brand-wordmark { height: 20px; width: auto; display: block; }
+        nav.capsule-nav .brand-logo:hover {
+            background: #f0f9ff;
+            transform: translateY(-1px);
+        }
+        nav.capsule-nav .brand-logo-icon { height: 30px; width: auto; display: block; }
+        nav.capsule-nav .brand-logo-wordmark { height: 19px; width: auto; display: block; }
+        nav.capsule-nav .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        nav.capsule-nav .nav-links a {
+            color: #475569;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 9999px;
+            transition: background .18s ease, color .18s ease, transform .18s ease;
+            white-space: nowrap;
+        }
+        nav.capsule-nav .nav-links a:hover {
+            background: #e0f2fe;
+            color: #0369a1;
+            transform: translateY(-1px);
+        }
+        nav.capsule-nav .nav-links a.active {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            font-weight: 600;
+        }
+        nav.capsule-nav .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
         .portal-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: #eff6ff;
-            color: #1e40af;
-            border: 1px solid #bfdbfe;
+            background: #f8fafc;
+            color: #0f2a47;
+            border: 1px solid #e2e8f0;
             border-radius: 9999px;
-            padding: 5px 12px;
+            padding: 6px 13px;
             font-size: 12.5px;
             font-weight: 600;
+            white-space: nowrap;
         }
         .portal-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
             background: #0284c7;
-        }
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .home-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 13px;
-            border-radius: 9999px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            color: #0f2a47;
-            font-size: 12.5px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: background .15s ease, border-color .15s ease;
-        }
-        .home-btn:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
         }
         .main-wrap {
             flex: 1;
@@ -154,7 +177,12 @@
             color: #64748b;
             font-size: 12.5px;
         }
+        @media (max-width: 780px) {
+            nav.capsule-nav { border-radius: 24px; padding: 12px 14px; gap: 8px; }
+            nav.capsule-nav .nav-right { margin-left: 0; width: 100%; justify-content: flex-start; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+        }
         @media (max-width: 640px) {
+            .nav-shell { padding: 0 14px; margin-top: 12px; }
             .main-wrap { padding: 18px 14px 32px; }
             .card { padding: 18px; }
         }
@@ -162,21 +190,24 @@
     @stack('styles')
 </head>
 <body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a href="{{ route('tracking.index') }}" class="brand" aria-label="Laundry-Pos Pelacakan Pesanan">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="Ikon Laundry-Pos" class="brand-icon">
-                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Laundry-Pos" class="brand-wordmark">
+    <div class="nav-shell">
+        <nav class="capsule-nav" aria-label="Navigasi Portal Pelanggan">
+            <a href="{{ route('tracking.index') }}" class="brand-logo" aria-label="Laundry-Pos Pelacakan Pesanan">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="Ikon Laundry-Pos" class="brand-logo-icon">
+                <img src="{{ asset('images/logo-wordmark.png') }}" alt="Laundry-Pos" class="brand-logo-wordmark">
             </a>
-            <div class="topbar-actions">
-                <a href="{{ route('landing') }}" class="home-btn">&larr; Beranda</a>
+            <div class="nav-links">
+                <a href="{{ route('landing') }}" class="{{ request()->routeIs('landing') ? 'active' : '' }}">Beranda</a>
+                <a href="{{ route('tracking.index') }}" class="{{ request()->routeIs('tracking.*') ? 'active' : '' }}">Cek Status Cucian</a>
+            </div>
+            <div class="nav-right">
                 <span class="portal-pill">
                     <span class="portal-dot"></span>
                     Portal Lacak Pesanan Pelanggan
                 </span>
             </div>
-        </div>
-    </header>
+        </nav>
+    </div>
 
     <main class="main-wrap">
         @if(session('error'))
