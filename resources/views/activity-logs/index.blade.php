@@ -334,6 +334,8 @@
                 <optgroup label="Autentikasi">
                     <option value="auth.login" {{ request('activity') === 'auth.login' ? 'selected' : '' }}>Masuk Sistem (auth.login)</option>
                     <option value="auth.logout" {{ request('activity') === 'auth.logout' ? 'selected' : '' }}>Keluar Sistem (auth.logout)</option>
+                    <option value="auth.login_failed" {{ request('activity') === 'auth.login_failed' ? 'selected' : '' }}>Percobaan Masuk Gagal (auth.login_failed)</option>
+                    <option value="auth.login_locked" {{ request('activity') === 'auth.login_locked' ? 'selected' : '' }}>Akses Masuk Dikunci (auth.login_locked)</option>
                 </optgroup>
                 <optgroup label="Pengguna">
                     <option value="user.created" {{ request('activity') === 'user.created' ? 'selected' : '' }}>Pengguna Ditambahkan (user.created)</option>
@@ -498,6 +500,8 @@
     var activityMeta = {
         'auth.login': { label: 'Masuk Sistem', cls: 'badge-cat-auth' },
         'auth.logout': { label: 'Keluar Sistem', cls: 'badge-cat-auth' },
+        'auth.login_failed': { label: 'Percobaan Masuk Gagal', cls: 'badge-cat-danger' },
+        'auth.login_locked': { label: 'Akses Masuk Dikunci', cls: 'badge-cat-danger' },
         'user.created': { label: 'Pengguna Ditambahkan', cls: 'badge-cat-customer' },
         'user.updated': { label: 'Pengguna Diperbarui', cls: 'badge-cat-customer' },
         'user.deleted': { label: 'Pengguna Dihapus', cls: 'badge-cat-danger' },

@@ -8,11 +8,28 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ClothingTypeController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PublicTrackingController;
+
+// Public Landing Page (website statis interaktif pengenalan Laundry-Pos)
+Route::view('/', 'landing')->name('landing');
+
+// Alias singkat ke portal pelacakan pelanggan
+Route::redirect('lacak', '/tracking');
+Route::redirect('cek', '/tracking');
+
+// Public Customer Tracking Portal (terpisah dari mesin kasir, read-only tanpa login)
+Route::prefix('tracking')->middleware('throttle:60,1')->group(function () {
+    Route::get('/', [PublicTrackingController::class, 'index'])->name('tracking.index');
+    Route::post('/', [PublicTrackingController::class, 'search'])->name('tracking.search');
+    Route::get('{transactionNumber}/receipt/pdf', [PublicTrackingController::class, 'receiptPdf'])
+        ->where('transactionNumber', '[A-Za-z0-9_-]+')
+        ->name('tracking.receipt.pdf');
+});
 
 // Guest routes
 Route::middleware('guest')->group(function () {
-    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('login', [AuthController::class, 'login']);
+    Route::get('login', [AuthController::class, 'showLogin'])->middleware('throttle:30,1')->name('login');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:20,1');
 });
 
 // Midtrans webhook notification 
@@ -21,10 +38,6 @@ Route::post('midtrans/notification', [PaymentController::class, 'notification'])
 // Authenticated routes
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
-
-    Route::get('/', function () {
-        return redirect()->route('dashboard');
-    });
 
     Route::get('dashboard', function () {
         return view('dashboard');
