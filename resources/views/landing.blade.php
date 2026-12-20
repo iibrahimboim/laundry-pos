@@ -564,8 +564,7 @@
             </div>
             <h1>Laundry Lebih Terukur, Status Cucian Terpantau Kapan Saja</h1>
             <p>
-                Laundry-Pos menghubungkan operasional kasir yang rapi dengan portal pelacakan pelanggan tanpa login.
-                Cukup masukkan nomor transaksi untuk melihat progres cucian Anda.
+                Created by : Maulana Ibrahim Hadad
             </p>
 
             <form method="POST" action="{{ route('tracking.search') }}" class="hero-search">
@@ -580,9 +579,6 @@
                 >
                 <button type="submit" class="btn btn-blue">Lacak Sekarang</button>
             </form>
-            <p class="hero-helper">
-                Ingin melihat panduan lengkap? Kunjungi <a href="{{ route('tracking.index') }}">halaman pelacakan pelanggan</a>.
-            </p>
         </section>
 
         <section class="bento-grid" aria-label="Fitur Utama Laundry-Pos">
@@ -592,8 +588,7 @@
                     <div class="card-eyebrow">Simulasi Alur Pesanan</div>
                     <h2>Pelacakan 4 Tahap Real-Time</h2>
                 </div>
-                <p>Pilih setiap tahap di bawah untuk melihat bagaimana progres cucian ditampilkan kepada pelanggan.</p>
-
+                <div class="empty"></div>
                 <div class="stage-tabs" role="tablist" aria-label="Tahapan status cucian">
                     <button type="button" class="stage-tab active" data-stage="0" role="tab" aria-selected="true">Diterima</button>
                     <button type="button" class="stage-tab" data-stage="1" role="tab" aria-selected="false">Diproses</button>
@@ -628,8 +623,6 @@
                     </div>
                     <span class="min-pill">Minimal 3 kg</span>
                 </div>
-                <p>Geser berat cucian untuk melihat estimasi biaya kiloan sebelum menambahkan item pakaian satuan.</p>
-
                 <div class="estimator-box">
                     <div class="estimator-top">
                         <span>Perkiraan Berat</span>
@@ -717,7 +710,6 @@
     <footer class="footer">
         <div class="footer-inner">
             <span><strong>Laundry-Pos</strong> &mdash; &copy; 2026</span>
-            <a href="{{ route('tracking.index') }}" class="footer-link">Cek Status Cucian &rarr;</a>
         </div>
     </footer>
 
